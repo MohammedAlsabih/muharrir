@@ -1,4 +1,4 @@
-version: 0.3.0
+version: 0.4.0
 tests:
 - id: T001
   rule: MHR-C002
@@ -171,3 +171,31 @@ tests:
   mode: suggest
   expected: نوزع المهام بحسب الأولوية، ونرتبها بحسب الموعد.
   approved: false
+
+- id: T025
+  rule: MHR-C047
+  related_rules: [MHR-C048, MHR-C036, MHR-C049, MHR-C050, MHR-C051]
+  input: "التعلم يقيس، والمرصد يرصد التغيير، وسجل الادعاءات يربط بينهما، فلا تنتهي صلاحية ما تعلمته."
+  mode: review
+  expected_action: flag_and_rebuild_from_known_meaning
+  approved: true
+- id: T026
+  rule: MHR-C051
+  related_rules: [MHR-C049, MHR-C050]
+  input: "الأسئلة تقيس ما تعرفه، والمرصد يتابع تغيّر الأدلة، وسجل الادعاءات يربط بينهما: حين يتغير ادعاء تعلمته، يعود إليك سؤاله."
+  mode: review
+  expected_action: flag_awkwardness_and_missing_relation
+  approved: true
+- id: T027
+  rule: MHR-C049
+  input: "مدى ثقتك به"
+  context: "الثقة بالإجابات، كما حدد صاحب النص"
+  mode: suggest
+  expected: "ثقتك بأجوبتك"
+  approved: true
+- id: T028
+  rule: MHR-C015
+  input: "تثبيت المعنى أولًا ثم بناء الصياغة بحسب الوضع المأذون"
+  mode: suggest
+  expected: "تثبيت المعنى أولًا ثم بناء الصياغة بحسب الوضع المسموح"
+  approved: true

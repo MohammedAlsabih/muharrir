@@ -1,4 +1,4 @@
-version: 0.2.0
+version: 0.4.0
 package: basic-proofreading
 loaded_by_default: false
 rationale: قواعد تدقيق لغوي أساسية تتقنها النماذج القوية غالبا؛ أبقيت خارج النواة لتقليل العبء.

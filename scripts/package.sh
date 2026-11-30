@@ -9,7 +9,7 @@ out="dist/muharrir-${version}.zip"
 mkdir -p dist
 git archive --format=zip --prefix=muharrir/ -o "$out" HEAD
 
-for required in SKILL.md rules/core.yml references/ tests/ optional/ schema/; do
+for required in SKILL.md VERSION rules/core.yml references/ tests/ optional/ schema/ scripts/check_version.py scripts/check_run.py; do
   if ! unzip -Z1 "$out" | grep -q "^muharrir/${required}"; then
     echo "الحزمة لا تتضمن ${required}" >&2
     exit 1

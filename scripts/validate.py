@@ -5,6 +5,7 @@
 يتطلب: pyyaml وjsonschema
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -26,17 +27,29 @@ def load_yaml(rel):
 core = load_yaml("rules/core.yml")
 reviewed = load_yaml("tests/reviewed-examples.yml")
 nochange = load_yaml("tests/must-not-change.yml")
-load_yaml("optional/basic-proofreading.yml")
+optional = load_yaml("optional/basic-proofreading.yml")
 
 schema = json.loads((ROOT / "schema/rule.schema.json").read_text(encoding="utf-8"))
 validator = Draft202012Validator(schema)
 
 if core:
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    skill = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+    front = yaml.safe_load(skill.split("---", 2)[1])
+    if core.get("version") != version or front.get("metadata", {}).get("version") != version or f"الإصدار: v{version}" not in skill or (optional or {}).get("version") != version:
+        errors.append("رقم الإصدار غير متطابق")
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        errors.append("رقم إصدار غير صالح")
     rules = core.get("rules", [])
     ids = [r.get("id") for r in rules]
     for rule in rules:
         for err in validator.iter_errors(rule):
             errors.append(f"{rule.get('id')}: {err.message}")
+    for data in (reviewed, nochange):
+        for test in (data or {}).get('tests', []):
+            refs = [test.get('rule') or test.get('related_rule')] + test.get('related_rules', [])
+            if any(r not in ids for r in refs):
+                errors.append(f"{test.get('id')}: مرجع قاعدة غير صالح")
     dupes = {i for i in ids if ids.count(i) > 1}
     if dupes:
         errors.append(f"معرفات مكررة: {sorted(dupes)}")
